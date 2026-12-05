@@ -1,0 +1,17 @@
+name: Diagnose row2k 403
+on:
+  push:
+    branches: [claude/project-thread-qtcl4a]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe row2k
+        run: |
+          U='https://www.row2k.com/classifieds/index.cfm?view_cat&cat=boats-for-sale'
+          for ua in "row2k-classifieds-scraper/0.1 (+https://github.com)" "python-requests/2.34.2" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"; do
+            echo "===== UA: $ua"
+            curl -s -m 20 -o b.html -D - -A "$ua" -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' -H 'Accept-Language: en-US,en;q=0.9' "$U" || true
+            wc -c b.html; head -c 1500 b.html; echo
+          done
+          echo "===== robots"; curl -s -m 20 -A "Mozilla/5.0" https://www.row2k.com/robots.txt | head -60
